@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, unlinkSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -50,12 +50,35 @@ test('破坏了推荐入口，会被单独扣分', async () => {
   const p = join(out.dir, 'START-HERE.html')
   const original = readFileSync(p, 'utf8')
   try {
-    const fs = await import('node:fs')
-    fs.writeFileSync(p, 'broken', 'utf8')
+    writeFileSync(p, 'broken', 'utf8')
     const review = reviewRun(out.dir)
     assert.ok(review.issues.some((i) => i.includes('START-HERE')), review.issues.join('；'))
   } finally {
-    const fs = await import('node:fs')
-    fs.writeFileSync(p, original, 'utf8')
+    writeFileSync(p, original, 'utf8')
   }
+})
+
+test('删掉整套目录并从清单里抹掉，仍然判不合格', async () => {
+  const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
+  const manifestPath = join(out.dir, 'run.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const victim = manifest.variants[1]
+  rmSync(join(out.dir, 'variants', victim.id), { recursive: true, force: true })
+  manifest.variants = manifest.variants.filter((v) => v.id !== victim.id)
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8')
+  const review = reviewRun(out.dir)
+  assert.equal(review.pass, false)
+  assert.ok(review.score < 95)
+  assert.ok(review.issues.some((i) => i.includes(victim.id)), review.issues.join('；'))
+})
+
+test('产物里混进个人路径，隐私项一票否决', async () => {
+  const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
+  const manifestPath = join(out.dir, 'run.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  manifest.brief.goal = `备份到 C:\\Users\\someone\\Desktop 里`
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8')
+  const review = reviewRun(out.dir)
+  assert.equal(review.pass, false)
+  assert.ok(review.weak.includes('privacy'), JSON.stringify(review.weak))
 })

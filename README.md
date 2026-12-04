@@ -17,7 +17,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6f4f?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A522-3c873a?style=flat-square" alt="node" />
-  <img src="https://img.shields.io/badge/tests-26%20passing-2f6f4f?style=flat-square" alt="tests" />
+  <img src="https://img.shields.io/badge/tests-passing-2f6f4f?style=flat-square" alt="tests" />
   <a href="https://github.com/Tong-yu-ha/dsh-intent-forge/releases"><img src="https://img.shields.io/github/v/release/Tong-yu-ha/dsh-intent-forge?style=flat-square&color=7c5cff" alt="release" /></a>
 </p>
 
@@ -26,12 +26,12 @@
 ## 30 秒上手
 
 ```powershell
-# 1) 把仓库放在任意目录，拿到它的绝对路径
-cd <本仓库目录>; (Get-Location).Path
-#    例：D:\tools\dsh-intent-forge
+# 1) 进到本仓库，让脚本自己算绝对路径
+cd <本仓库目录>
+node scripts/link-self.mjs
+#    它会直接打印好「dependencies 那一行」和「bundles 那一项」，复制就行
 
-# 2) 编辑 DSH 的 profile 配置（通常是 C:\Users\<你>\.dsh\profiles\desktop\package.json）
-#    在 dependencies 里加一行，在 dsh.profile.bundles 里加一项，见下方「安装」
+# 2) 按它给的片段改 profile 配置（通常是 C:\Users\<你>\.dsh\profiles\desktop\package.json）
 
 # 3) 装依赖并重启 DSH
 cd $env:USERPROFILE\.dsh\profiles\desktop
@@ -400,7 +400,7 @@ Architect 写第一版简报（故意留白，默认项只算半步证据）
 ## 开发与测试
 
 ```bash
-node --test                    # 26 条单测
+node --test                    # 39 条单测，跑一下看实际数字
 node scripts/smoke.mjs         # 看典型需求的收敛曲线
 node scripts/selftest.mjs .    # 用假 ctx 跑真实的工具注册与执行
 node scripts/audit.mjs .       # 用插件自己的逻辑审这个仓库，低于 0.85 退出码 1
@@ -423,7 +423,7 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 
 ## 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.0**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.3**。
 
 ## License
 

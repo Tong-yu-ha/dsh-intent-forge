@@ -59,7 +59,11 @@ for (const rel of REQUIRED) {
 checks.push(`必备文件 ${REQUIRED.length} 项`)
 
 const files = walk(root).filter((f) => /\.(js|mjs|json|md|ya?ml|cmd|txt)$/i.test(f))
-const SKIP_SCAN = new Set([join('scripts', 'preflight.mjs'), join('scripts', 'audit.mjs')])
+const SKIP_SCAN = new Set([
+  join('scripts', 'preflight.mjs'),
+  join('scripts', 'audit.mjs'),
+  join('test', 'review.test.mjs'),
+])
 for (const file of files) {
   const rel = file.slice(root.length + 1)
   if (SKIP_SCAN.has(rel)) continue

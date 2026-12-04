@@ -13,7 +13,7 @@ process.on('exit', () => {
 })
 
 const tools = []
-apply({ tools: { register: (t) => tools.push(t) } })
+apply({ tools: { register: (t) => tools.push(t) } }, { configFile: join(root, 'config.json') })
 const byName = (n) => tools.find((t) => t.name === n)
 
 test('三个工具都注册上了，且都带参数 schema', () => {
@@ -63,4 +63,12 @@ test('forge_status 对缺字段的旧 run.json 不崩', async () => {
   assert.ok(out.score)
   const text = byName('forge_status').output.render({}, out)[0].text
   assert.ok(text.includes('方案'))
+})
+
+test('说喜欢哪套会被记住，下一批优先给', async () => {
+  const first = await byName('forge_start').execute({ wish: '我想练深蹲', outDir: root })
+  assert.equal(first.variants[0].id, 'terminal', '健身领域默认先给终端那套')
+  await byName('forge_revise').execute({ runId: first.runId, likes: '喜欢纸感那种感觉', outDir: root })
+  const second = await byName('forge_start').execute({ wish: '我想练卧推', outDir: root })
+  assert.equal(second.variants[0].id, 'paper', '说过喜欢纸感之后应优先给纸感')
 })

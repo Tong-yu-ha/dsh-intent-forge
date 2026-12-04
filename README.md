@@ -430,13 +430,15 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 | `lib/parse.js` | 中文口语 → 结构化记录（同一份代码内联进每个原型） |
 | `scripts/audit.mjs` | 把「潜需求 → 证据 → 覆盖率」搬到仓库自审 |
 
+踩过的坑都记在 [docs/MISTAKES.md](docs/MISTAKES.md)：每一条都写了「为什么没发现」和「现在由什么兜住」。
+
 `audit.mjs` 是拿插件自己的方法审自己：每个需求都带一句「用户会怎么抱怨」和一条只看文件就能验证的证据；低于阈值就退出码 1。
 
 ---
 
 ## 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.4**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.5**。
 
 ## License
 

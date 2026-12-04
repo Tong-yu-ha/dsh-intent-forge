@@ -19,13 +19,17 @@ const REQUIRED = [
   'cordis.patch.yml',
   'LICENSE',
   'README.md',
-  'README.zh.md',
+  'CHANGELOG.md',
+  'icon.png',
+  'assets/icon.svg',
+  'docs/preview/hero.png',
   'lib/index.js',
   'lib/engine.js',
   'lib/variants.js',
   'lib/store.js',
   'lib/domains.js',
   'lib/parse.js',
+  'scripts/audit.mjs',
 ]
 
 const FORBIDDEN = [
@@ -55,9 +59,10 @@ for (const rel of REQUIRED) {
 checks.push(`必备文件 ${REQUIRED.length} 项`)
 
 const files = walk(root).filter((f) => /\.(js|mjs|json|md|ya?ml|cmd|txt)$/i.test(f))
+const SKIP_SCAN = new Set([join('scripts', 'preflight.mjs'), join('scripts', 'audit.mjs')])
 for (const file of files) {
   const rel = file.slice(root.length + 1)
-  if (rel === join('scripts', 'preflight.mjs')) continue
+  if (SKIP_SCAN.has(rel)) continue
   const buf = readFileSync(file)
   if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) problems.push(`BOM：${rel}`)
   const text = buf.toString('utf8')

@@ -25,6 +25,18 @@ test('一批正常产物应当 ≥ 95 分', async () => {
   for (const [id, ratio] of Object.entries(dims)) assert.equal(ratio, 1, `${id} 未满`)
 })
 
+test('内联脚本语法错误会被自检判为不合格', async () => {
+  const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
+  const manifest = JSON.parse(readFileSync(join(out.dir, 'run.json'), 'utf8'))
+  const victim = manifest.variants[0].id
+  const file = join(out.dir, 'variants', victim, 'index.html')
+  const html = readFileSync(file, 'utf8')
+  writeFileSync(file, html.replace('</script>', 'const broken =\n</script>'), 'utf8')
+  const review = reviewRun(out.dir)
+  assert.equal(review.pass, false)
+  assert.ok(review.issues.some((i) => i.includes('内联脚本语法错误')), review.issues.join('；'))
+})
+
 test('quality 写进 run.json，工具返回里也能看到', async () => {
   const out = await start.execute({ wish: '我想背单词但老坚持不下来', outDir: root })
   const manifest = JSON.parse(readFileSync(join(out.dir, 'run.json'), 'utf8'))

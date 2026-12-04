@@ -13,6 +13,7 @@
 | 6 | README 写 26 条测试，代码已经 36、40 条 | 手写数字会漂 | 测试徽章不写死数量；版本号在 CHANGELOG / README / package.json 三处同步 |
 | 7 | 安装要用户自己拼 `link:` 绝对路径 | 站在作者视角写文档，没站在陌生人视角 | `scripts/link-self.mjs` 直接打印填好路径的配置片段 |
 | 8 | 「高级感 / 土不土」判不了，却想用分数盖过去 | 把主观偏好硬塞进客观评分 | 外观放进设置（强调色 / 圆角 / 密度 / 字号），多方案让人挑；评分只管「清楚、能用」的下限 |
+| 9 | 0.3.6 加 CSV 导出后，所有生成页脚本 `SyntaxError`、交互全废，但 `review.js` 仍给 100 | 自检只检查 HTML 里有没有 `localStorage`、`exportCsv` 等字符串，没有解析或执行内联脚本 | `review.js` 对每套内联脚本执行 `new Function` 语法检查；`render.test.mjs` 断言全部页面脚本可解析；`scripts/smoke-ui.mjs` 无头浏览器验证 chips / form / command 三种录入 |
 
 ## 怎么用这本账
 

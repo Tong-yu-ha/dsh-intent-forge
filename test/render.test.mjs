@@ -75,6 +75,20 @@ test('界面外观放在设置里调，不靠多出一套版本', () => {
   assert.ok(html.includes('state.settings'), '设置要持久化')
 })
 
+test('chips 模式有标题字段，提交不会全部变成未命名', () => {
+  for (const style of STYLES.filter((s) => s.interaction === 'chips')) {
+    const { html } = renderVariant({ brief: baseBrief, style, entries })
+    assert.ok(html.includes('data-field="title"'), `${style.id} 缺标题输入`)
+  }
+})
+
+test('游戏领域的最高分按 max 聚合，而不是把每局分数相加', () => {
+  const brief = makeBrief(analyze('做个三十秒一局的小游戏'))
+  const gameEntries = sampleEntries(brief)
+  const { stats } = renderVariant({ brief, style: STYLES[0], entries: gameEntries })
+  assert.equal(stats.total, Math.max(...gameEntries.map((e) => e.amount)))
+})
+
 test('gallery 链接到每一套方案，且没有未替换的模板占位符', () => {
   const variants = pickStyles(5, { preferred: 'paper' }).map((style, i) => ({
     style,
@@ -85,7 +99,8 @@ test('gallery 链接到每一套方案，且没有未替换的模板占位符', 
   for (const v of variants) assert.ok(gallery.includes(`variants/${v.style.id}/index.html`), `缺 ${v.style.id}`)
   assert.equal(gallery.includes('__DATA__'), false)
   assert.equal(gallery.includes('__PARSER__'), false)
-  assert.ok(gallery.includes('结构差异度 100%'))
+  const diff = Number((gallery.match(/结构差异度 (\d+)%/) || [])[1])
+  assert.ok(diff > 50 && diff <= 100, `结构差异度应为真实百分比，实际 ${diff}`)
 })
 
 test('pickStyles 会尊重黑名单与推荐位', () => {
@@ -99,4 +114,13 @@ test('命令模式的解析函数被内联进页面并可运行', () => {
   const { html } = renderVariant({ brief: baseBrief, style, entries })
   assert.ok(html.includes('function parseSpoken'))
   assert.ok(html.includes('cnToNum'))
+})
+
+test('每套原型的内联脚本语法合法，改动后不会整页失去交互', () => {
+  for (const style of STYLES) {
+    const { html } = renderVariant({ brief: baseBrief, style, entries })
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)
+    assert.ok(script, `${style.id} 没有内联脚本`)
+    assert.doesNotThrow(() => new Function(script[1]), `${style.id} 的内联脚本有语法错误`)
+  }
 })

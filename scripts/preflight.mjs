@@ -26,10 +26,12 @@ const REQUIRED = [
   'lib/index.js',
   'lib/engine.js',
   'lib/variants.js',
+  'lib/client.js',
   'lib/store.js',
   'lib/domains.js',
   'lib/parse.js',
   'scripts/audit.mjs',
+  'scripts/smoke-ui.mjs',
 ]
 
 const FORBIDDEN = [

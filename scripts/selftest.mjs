@@ -3,8 +3,10 @@
  *   node scripts/selftest.mjs [outDir]
  */
 import { apply } from '../lib/index.js'
+import { fileURLToPath } from 'node:url'
 
-const outDir = process.argv[2] || new URL('../demo-runs/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+const arg = process.argv[2]
+const outDir = arg && arg !== '.' ? arg : fileURLToPath(new URL('../demo-runs/', import.meta.url))
 const tools = []
 apply({ tools: { register: (t) => tools.push(t) } })
 console.log('registered tools:', tools.map((t) => t.name).join(', '))

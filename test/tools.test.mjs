@@ -72,3 +72,25 @@ test('说喜欢哪套会被记住，下一批优先给', async () => {
   const second = await byName('forge_start').execute({ wish: '我想练卧推', outDir: root })
   assert.equal(second.variants[0].id, 'paper', '说过喜欢纸感之后应优先给纸感')
 })
+
+test('forge_revise 不传 outDir 也能找回上一批', async () => {
+  const dir = join(root, 'custom-root')
+  const first = await byName('forge_start').execute({ wish: '我想弄个记账的', outDir: dir })
+  const revised = await byName('forge_revise').execute({ runId: first.runId, reject: '太花' })
+  assert.ok(!revised.error, revised.error)
+  assert.equal(revised.variants[0].id, 'paper')
+})
+
+test('forge_revise 的喜欢风格当前批次就优先给', async () => {
+  const first = await byName('forge_start').execute({ wish: '我想练深蹲', outDir: join(root, 'like-root') })
+  const revised = await byName('forge_revise').execute({ runId: first.runId, likes: '喜欢纸感那种感觉', outDir: join(root, 'like-root') })
+  assert.equal(revised.variants[0].id, 'paper')
+})
+
+test('否定多个风格后实际出几套就按几套验收，不误判不合格', async () => {
+  const dir = join(root, 'ban-root')
+  const first = await byName('forge_start').execute({ wish: '我想弄个记账的', outDir: dir })
+  const revised = await byName('forge_revise').execute({ runId: first.runId, reject: '太花，太暗，看不清', outDir: dir })
+  assert.equal(revised.variants.length, 4)
+  assert.equal(revised.quality.pass, true, revised.quality.issues.join('；'))
+})

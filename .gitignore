@@ -1,5 +1,7 @@
 node_modules/
 demo-runs/
+run-*/
+g2-*/
 *.log
 *.tmp-*
 .DS_Store

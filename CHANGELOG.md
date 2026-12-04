@@ -1,5 +1,20 @@
 # 更新日志
 
+## 0.3.7 — 2026-12-05
+
+修复第二轮自检漏掉的运行时问题：
+
+- 修复 `CLIENT_JS` 模板字符串中的 `\r\n` 被提前求值，导致生成页内联脚本全部 `SyntaxError`、所有交互失效的问题
+- `review.js` 的 variants 维度新增内联脚本语法检查；`render.test.mjs` 新增每套页面脚本 `new Function` 回归
+- chips 模式补标题输入，`aurora` / `candy` 不再只能记「未命名」
+- `forge_revise` 记住上次产物根目录，`outDir` 不传也能找回批次；`likes` 当前批次优先；反馈轮写入 `SCORECARD.md`；按实际可选风格数验收
+- 拒绝过的风格进入下一批排除；`game` 领域按最高分聚合，不再把每局相加
+- 修复设置里的朗读开关、统计条/表格刷新只更新第一处的小问题
+- 方案墙的结构差异度改为两两骨架距离，不再永远是 100%
+- 把 1,100 行的 `variants.js` 中的客户端运行时分到 `lib/client.js`，降低模板字符串转义风险
+- 新增 `scripts/smoke-ui.mjs`：无头 Edge 验证脚本执行、chips / form / command 三种录入
+- `selftest` 默认写 `demo-runs/` 并修正 README 命令；发布文件补上 `scripts` / `test`
+
 ## 0.3.6 — 2026-12-04
 
 按第二轮盲评（74/100）修：

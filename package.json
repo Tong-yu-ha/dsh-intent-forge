@@ -1,6 +1,6 @@
 {
   "name": "dsh-intent-forge",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "One vague sentence in, several working UI prototypes out. A DSH plugin that plays architect AND plays the user, so beginners never have to write a prompt.",
   "license": "MIT",
   "type": "module",
@@ -15,6 +15,8 @@
   },
   "files": [
     "lib",
+    "scripts",
+    "test",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
@@ -57,6 +59,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "preflight": "node scripts/preflight.mjs ."
+    "preflight": "node scripts/preflight.mjs .",
+    "smoke:ui": "node scripts/smoke-ui.mjs"
   }
 }

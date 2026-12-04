@@ -26,17 +26,16 @@
 ## 30 秒上手
 
 ```powershell
-# 1) 进到本仓库，让脚本自己算绝对路径
-cd <本仓库目录>
-node scripts/link-self.mjs
-#    它会直接打印好「dependencies 那一行」和「bundles 那一项」，复制就行
+# 1) 在本仓库文件夹里打开 PowerShell（Shift+右键 → 在此处打开 PowerShell 窗口），然后：
+node scripts/link-self.mjs --write
+#    脚本会自动改 profile（先备份，并打印回滚命令），不需要手拼 JSON
 
-# 2) 按它给的片段改 profile 配置（通常是 C:\Users\<你>\.dsh\profiles\desktop\package.json）
-
-# 3) 装依赖并重启 DSH
+# 2) 装依赖并重启 DSH
 cd $env:USERPROFILE\.dsh\profiles\desktop
 pnpm install
 ```
+
+脚本找不到 profile 时，用 `--profile <package.json 路径>` 指定；只想看该加什么，去掉 `--write` 即可。
 
 重启后在对话里说：**「帮我的水果店弄个能算账、提醒进货的东西」**，模型会调用 `forge_start`，几十毫秒后给你：
 
@@ -54,7 +53,7 @@ pnpm install
 
 | 你给的 | 它还你的 |
 | --- | --- |
-| 「我想弄个记账的」 | 目标、用户、使用场景、7 条必须功能、4 条验收标准、明确不做的 3 件事 |
+| 「我想弄个记账的」 | 目标、用户、使用场景、6 条必须功能、4 条验收标准、3 件明确不做 |
 | 「别太复杂」 | 复杂度封顶：必须功能 ≤ 7，首屏只留三块信息 |
 | 「太花，字小」 | 换一批**骨架不同**的方案，推荐位永远先给最稳的那套 |
 | 一句口语「西瓜三块五走了二十斤」 | 品名=西瓜、金额=3.5、数量=20 斤、方向=卖出，直接入账 |
@@ -413,7 +412,7 @@ Architect 写第一版简报（故意留白，默认项只算半步证据）
 ## 开发与测试
 
 ```bash
-node --test                    # 39 条单测，跑一下看实际数字
+node --test                    # 全部单测（脚本会打印实际条数）
 node scripts/smoke.mjs         # 看典型需求的收敛曲线
 node scripts/selftest.mjs .    # 用假 ctx 跑真实的工具注册与执行
 node scripts/audit.mjs .       # 用插件自己的逻辑审这个仓库，低于 0.85 退出码 1
@@ -438,7 +437,7 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 
 ## 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.5**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.3.6**。
 
 ## License
 

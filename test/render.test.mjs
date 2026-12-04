@@ -36,6 +36,21 @@ test('五套方案的骨架互不相同', () => {
   assert.equal(new Set(sizes).size, 5, '长度也完全一样就说明是换皮')
 })
 
+test('五套首页是五种构图，不是同一套卡片换色', () => {
+  const styles = pickStyles(5, { preferred: 'paper' })
+  const markers = []
+  for (const style of styles) {
+    const { html } = renderVariant({ brief: baseBrief, style, entries })
+    const home = html.match(/data-screen="home">([\s\S]*?)<\/section>/)
+    assert.ok(home, `${style.id} 没有首页`)
+    const markersOf = ['bignum', 'orbHero', 'kpiGrid', 'indexList', 'tileGrid', 'posterNum', 'dataTable']
+    const hit = markersOf.filter((m) => home[1].includes(m))
+    assert.ok(hit.length > 0, `${style.id} 首页没有可识别的构图`)
+    markers.push(hit.join('+'))
+  }
+  assert.equal(new Set(markers).size, 5, `构图重复：${markers.join(' / ')}`)
+})
+
 test('页面自带存储降级：localStorage 失败就退回内存', () => {
   const { html } = renderVariant({ brief: baseBrief, style: STYLES[0], entries })
   assert.ok(html.includes('localStorage.getItem'))

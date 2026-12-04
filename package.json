@@ -1,21 +1,26 @@
 {
   "name": "dsh-intent-forge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "One vague sentence in, several working UI prototypes out. A DSH plugin that plays architect AND plays the user, so beginners never have to write a prompt.",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
+  "icon": "./icon.png",
   "exports": {
     ".": "./lib/index.js",
     "./engine": "./lib/engine.js",
     "./variants": "./lib/variants.js",
+    "./icon": "./icon.png",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
     "cordis.patch.yml",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
+    "icon.png",
+    "assets",
     "docs"
   ],
   "keywords": [
@@ -47,7 +52,8 @@
     }
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.2.2"
   },
   "scripts": {
     "test": "node --test",

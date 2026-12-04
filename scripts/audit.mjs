@@ -173,6 +173,16 @@ const NEEDS = [
     fix: '加一节「跟直接让 AI 写页面有什么不同」，用具体差异回答。',
   },
   {
+    id: 'acceptance',
+    weight: 4,
+    say: '你说做完了，凭什么算做完？给我一把能复用的尺子。',
+    check() {
+      const doc = read('docs/ACCEPTANCE.md')
+      return exists('docs/ACCEPTANCE.md') && /95/.test(doc) && /ACCEPTANCE\.md/.test(readme) && /(九|9).*维|维度/.test(doc) ? 1 : 0
+    },
+    fix: '一份通用验收标准（100 分制、95 门槛、九维），README 链接，脚本能跑。',
+  },
+  {
     id: 'limits',
     weight: 4,
     say: '你不敢写限制，我就默认你没试过边界。',

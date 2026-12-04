@@ -65,6 +65,16 @@ test('大字号 / 朗读 / 导出 / 语音入口都在', () => {
   }
 })
 
+test('界面外观放在设置里调，不靠多出一套版本', () => {
+  const { html } = renderVariant({ brief: baseBrief, style: STYLES[0], entries })
+  for (const token of ['data-accent-pick', 'data-radius-pick', 'data-toggle="compact"', 'data-accent=', 'data-radius=', 'applyLook']) {
+    assert.ok(html.includes(token), `缺 ${token}`)
+  }
+  assert.ok(html.includes("root.setProperty('--accent'"), '强调色要能落到 CSS 变量')
+  assert.ok(html.includes("root.setProperty('--radius'"), '圆角要能落到 CSS 变量')
+  assert.ok(html.includes('state.settings'), '设置要持久化')
+})
+
 test('gallery 链接到每一套方案，且没有未替换的模板占位符', () => {
   const variants = pickStyles(5, { preferred: 'paper' }).map((style, i) => ({
     style,

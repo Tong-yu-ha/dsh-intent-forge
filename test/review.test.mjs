@@ -58,18 +58,30 @@ test('破坏了推荐入口，会被单独扣分', async () => {
   }
 })
 
-test('删掉整套目录并从清单里抹掉，仍然判不合格', async () => {
+test('删掉整套目录 + 抹清单 + 清方案墙引用，仍然判不合格', async () => {
   const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
   const manifestPath = join(out.dir, 'run.json')
+  const galleryPath = join(out.dir, 'gallery.html')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const victim = manifest.variants[1]
   rmSync(join(out.dir, 'variants', victim.id), { recursive: true, force: true })
   manifest.variants = manifest.variants.filter((v) => v.id !== victim.id)
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8')
+  writeFileSync(galleryPath, readFileSync(galleryPath, 'utf8').replaceAll(`variants/${victim.id}/index.html`, 'variants/gone/index.html'), 'utf8')
+  const review = reviewRun(out.dir)
+  assert.equal(review.pass, false, `清掉引用后仍拿到 ${review.score}`)
+  assert.ok(review.issues.some((i) => i.includes('应有') || i.includes(victim.id)), review.issues.join('；'))
+})
+
+test('个人路径藏在某套原型里也要被抓到', async () => {
+  const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
+  const manifest = JSON.parse(readFileSync(join(out.dir, 'run.json'), 'utf8'))
+  const victim = manifest.variants[2].id
+  const file = join(out.dir, 'variants', victim, 'index.html')
+  writeFileSync(file, readFileSync(file, 'utf8') + '\n<!-- C:\\Users\\someone\\Desktop -->\n', 'utf8')
   const review = reviewRun(out.dir)
   assert.equal(review.pass, false)
-  assert.ok(review.score < 95)
-  assert.ok(review.issues.some((i) => i.includes(victim.id)), review.issues.join('；'))
+  assert.ok(review.weak.includes('privacy'), JSON.stringify(review.weak))
 })
 
 test('产物里混进个人路径，隐私项一票否决', async () => {

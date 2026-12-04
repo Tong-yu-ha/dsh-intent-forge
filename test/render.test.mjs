@@ -60,7 +60,7 @@ test('页面自带存储降级：localStorage 失败就退回内存', () => {
 
 test('大字号 / 朗读 / 导出 / 语音入口都在', () => {
   const { html } = renderVariant({ brief: baseBrief, style: STYLES[0], entries })
-  for (const token of ['data-toggle="big"', 'data-speak', 'data-export', 'data-voice', 'speechSynthesis', 'SpeechRecognition']) {
+  for (const token of ['data-toggle="big"', 'data-speak', 'data-export', 'data-export-csv', 'exportCsv', 'data-voice', 'speechSynthesis', 'SpeechRecognition']) {
     assert.ok(html.includes(token), `缺 ${token}`)
   }
 })

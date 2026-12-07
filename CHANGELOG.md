@@ -1,5 +1,11 @@
 # 更新日志
 
+## 0.4.6 — 2026-12-07
+
+- 补边界回归：空 wish 明确报错；旧 run 缺少 `featureBlocks` / `roundSummaries` / `expectedStyles` 仍可 revise
+- 完整领域矩阵复跑：8 个领域 quality 100，浏览器 smoke 8/8
+- 单测增至 59 条
+
 ## 0.4.5 — 2026-12-07
 
 - 新增通用 `clicker` 功能块：30 秒计时、点击得分、最高分、再来一局

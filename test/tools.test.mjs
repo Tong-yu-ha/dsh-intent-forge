@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -22,6 +22,26 @@ test('三个工具都注册上了，且都带参数 schema', () => {
     assert.equal(typeof t.execute, 'function')
     assert.equal(t.parameters.type, 'object')
   }
+})
+
+test('forge_start 空 wish 会返回明确错误，不生成空批次', async () => {
+  const out = await byName('forge_start').execute({ wish: '   ', outDir: root })
+  assert.ok(out.error)
+  const text = byName('forge_start').output.render({}, out)[0].text
+  assert.ok(text.startsWith('失败：'))
+})
+
+test('forge_revise 兼容没有 featureBlocks / roundSummaries 的旧 run', async () => {
+  const first = await byName('forge_start').execute({ wish: '我想弄个记账的', outDir: root })
+  const file = join(first.dir, 'run.json')
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+  delete manifest.brief.featureBlocks
+  delete manifest.roundSummaries
+  delete manifest.expectedStyles
+  writeFileSync(file, JSON.stringify(manifest, null, 2), 'utf8')
+  const revised = await byName('forge_revise').execute({ runId: first.runId, reject: '太花', outDir: root })
+  assert.ok(!revised.error, revised.error)
+  assert.equal(revised.quality.pass, true, revised.quality.issues.join('；'))
 })
 
 test('forge_start 的渲染文本带 runId，模型下一轮才能带上它', async () => {

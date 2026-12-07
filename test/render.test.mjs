@@ -112,6 +112,15 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
   }
 })
 
+test('study 包有复习卡片和看答案控件', () => {
+  const brief = makeBrief(analyze('我想背单词，最好能按遗忘曲线复习'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="review"'))
+  assert.ok(html.includes('data-review-flip'))
+  assert.ok(html.includes('data-review-known'))
+})
+
 test('habit 包有可点击的今日清单', () => {
   const brief = makeBrief(analyze('我想每天打卡喝水、读书、早睡'))
   const entries = sampleEntries(brief)

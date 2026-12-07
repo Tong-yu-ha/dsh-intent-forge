@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { analyze, makeBrief } from '../lib/engine.js'
+import { DOMAINS } from '../lib/domains.js'
 import { STYLES, pickStyles, renderGallery, renderVariant, sampleEntries } from '../lib/variants.js'
 
 const baseBrief = makeBrief(analyze('帮我的水果店弄个能算账、提醒进货的东西'))
@@ -87,6 +88,37 @@ test('游戏领域的最高分按 max 聚合，而不是把每局分数相加', 
   const gameEntries = sampleEntries(brief)
   const { stats } = renderVariant({ brief, style: STYLES[0], entries: gameEntries })
   assert.equal(stats.total, Math.max(...gameEntries.map((e) => e.amount)))
+})
+
+test('每个领域包声明的功能块都会渲染成带标记的页面', () => {
+  const wishes = {
+    ledger: '我想弄个记账的',
+    fitness: '我想练深蹲',
+    study: '我想背单词',
+    shop: '帮我的水果店算账、提醒进货',
+    content: '我想做内容创作',
+    game: '我想做个小游戏',
+    habit: '我想打卡',
+  }
+  for (const [key, wish] of Object.entries(wishes)) {
+    const brief = makeBrief(analyze(wish))
+    const entries = sampleEntries(brief)
+    for (const block of DOMAINS[key].featureBlocks) {
+      const { html } = renderVariant({ brief, style: STYLES[0], entries })
+      assert.ok(html.includes(`data-feature-block="${block.id}"`), `${key} 缺 ${block.id} 容器`)
+      assert.ok(html.includes(`data-feature="${block.featureIds[0]}"`), `${key} 缺 ${block.featureIds[0]} 标记`)
+    }
+  }
+})
+
+test('shop 库存块有实际库存数字和补货清单', () => {
+  const brief = makeBrief(analyze('帮我的水果店弄个能算账、提醒进货的东西'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="inventory"'))
+  assert.ok(html.includes('库存与补货'))
+  assert.ok(html.includes('补货清单'))
+  assert.ok(html.includes('苹果'))
 })
 
 test('gallery 链接到每一套方案，且没有未替换的模板占位符', () => {

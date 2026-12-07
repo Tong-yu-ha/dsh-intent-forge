@@ -37,6 +37,17 @@ test('内联脚本语法错误会被自检判为不合格', async () => {
   assert.ok(review.issues.some((i) => i.includes('内联脚本语法错误')), review.issues.join('；'))
 })
 
+test('BRIEF.mustHave 里新增一条页面没有的需求，traceability 会判不合格', async () => {
+  const out = await start.execute({ wish: '我想弄个记账的', outDir: root })
+  const manifestPath = join(out.dir, 'run.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  manifest.brief.mustHave.push({ id: 'not-rendered-feature', title: '页面没有的功能', why: '用来测试需求追踪', weight: 5 })
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8')
+  const review = reviewRun(out.dir)
+  assert.equal(review.pass, false)
+  assert.ok(review.issues.some((i) => i.includes('not-rendered-feature')), review.issues.join('；'))
+})
+
 test('quality 写进 run.json，工具返回里也能看到', async () => {
   const out = await start.execute({ wish: '我想背单词但老坚持不下来', outDir: root })
   const manifest = JSON.parse(readFileSync(join(out.dir, 'run.json'), 'utf8'))

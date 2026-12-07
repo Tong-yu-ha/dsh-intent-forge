@@ -5,7 +5,7 @@
  *
  * 没有 Edge 或没有图形环境时会明确跳过，不作为发布硬依赖。
  */
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -16,6 +16,10 @@ if (!runDir || !existsSync(join(runDir, 'variants'))) {
   console.error('用法：node scripts/smoke-ui.mjs <run目录>')
   process.exit(2)
 }
+const manifest = (() => {
+  try { return JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8')) } catch { return {} }
+})()
+const expectedFeatures = (manifest.brief?.featureBlocks || []).map((block) => block.id)
 
 const candidates = [
   process.env.EDGE_PATH,
@@ -101,6 +105,12 @@ try {
       throw new Error(`${id} 的页面脚本没有执行：${JSON.stringify(runtime)}`)
     }
     checks.push(`${id}: script ok`)
+    const featureState = await evaluate(`({
+      blocks: [...document.querySelectorAll('[data-feature-block]')].map((node) => node.dataset.featureBlock),
+      markers: [...document.querySelectorAll('[data-feature]')].map((node) => node.dataset.feature)
+    })`)
+    const missingFeatures = expectedFeatures.filter((feature) => !featureState.blocks.includes(feature) && !featureState.markers.includes(feature))
+    if (missingFeatures.length) throw new Error(`${id} 缺功能块：${missingFeatures.join(', ')}`)
     const mode = await evaluate(`document.querySelector('[data-screen="compose"] form') ? 'form' : document.querySelector('[data-screen="compose"] [data-cmd]') ? 'command' : document.querySelector('[data-screen="compose"] [data-chip]') ? 'chips' : 'unknown'`)
     modes.push(`${id}:${mode}`)
   }

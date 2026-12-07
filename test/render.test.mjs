@@ -111,6 +111,16 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
   }
 })
 
+test('健身包有照上次练和组间休息的可用控件', () => {
+  const brief = makeBrief(analyze('我想记录深蹲的重量和组数，还要组间休息'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="repeat-last"'))
+  assert.ok(html.includes('data-repeat-last'))
+  assert.ok(html.includes('data-feature-block="rest-timer"'))
+  assert.ok(html.includes('data-start-timer'))
+})
+
 test('shop 库存块有实际库存数字和补货清单', () => {
   const brief = makeBrief(analyze('帮我的水果店弄个能算账、提醒进货的东西'))
   const entries = sampleEntries(brief)

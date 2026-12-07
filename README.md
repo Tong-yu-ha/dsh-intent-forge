@@ -439,7 +439,7 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 
 ## 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.4.0**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.4.1**。
 
 ## License
 

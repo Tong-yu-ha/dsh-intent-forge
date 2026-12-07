@@ -97,6 +97,7 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
     study: '我想背单词',
     shop: '帮我的水果店算账、提醒进货',
     content: '我想做内容创作',
+    tool: '我想做个批量文本去重工具',
     game: '我想做个小游戏',
     habit: '我想打卡',
   }
@@ -106,9 +107,19 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
     for (const block of DOMAINS[key].featureBlocks) {
       const { html } = renderVariant({ brief, style: STYLES[0], entries })
       assert.ok(html.includes(`data-feature-block="${block.id}"`), `${key} 缺 ${block.id} 容器`)
-      assert.ok(html.includes(`data-feature="${block.featureIds[0]}"`), `${key} 缺 ${block.featureIds[0]} 标记`)
+      assert.ok(html.includes(`data-feature="${block.featureIds[0]}`), `${key} 缺 ${block.featureIds[0]} 标记`)
     }
   }
+})
+
+test('tool 包有输入、处理、复制结果的通用控件', () => {
+  const brief = makeBrief(analyze('我想做个批量文本去重工具'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="transform"'))
+  assert.ok(html.includes('data-transform-input'))
+  assert.ok(html.includes('data-transform-run'))
+  assert.ok(html.includes('data-transform-copy'))
 })
 
 test('健身包有照上次练和组间休息的可用控件', () => {

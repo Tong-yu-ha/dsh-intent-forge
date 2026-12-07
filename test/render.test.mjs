@@ -112,6 +112,15 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
   }
 })
 
+test('game 包有开始、点击得分和再来一局控件', () => {
+  const brief = makeBrief(analyze('我想做个三十秒一局的小游戏'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="clicker"'))
+  assert.ok(html.includes('data-game-start'))
+  assert.ok(html.includes('data-game-click'))
+})
+
 test('study 包有复习卡片和看答案控件', () => {
   const brief = makeBrief(analyze('我想背单词，最好能按遗忘曲线复习'))
   const entries = sampleEntries(brief)

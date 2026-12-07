@@ -426,6 +426,7 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 | `lib/engine.js` | 纯函数：analyze / makeBrief / advocate / revise / score / clarify |
 | `lib/domains.js` | 领域包：关键词、字段、潜需求、deal-breaker、验收种子 |
 | `lib/variants.js` | 七种风格定义 + 单文件 HTML 渲染 + 方案墙 |
+| `lib/features.js` | 功能块注册表：类型校验、配置归一化、服务端功能块渲染 |
 | `lib/client.js` | 生成页内联的客户端运行时（独立成文件，避免模板转义踩坑） |
 | `lib/store.js` | 落盘：slug 消毒、路径越界断言、原子写、run.json |
 | `lib/parse.js` | 中文口语 → 结构化记录（同一份代码内联进每个原型） |
@@ -439,7 +440,7 @@ node scripts/preflight.mjs .   # 提交前自检：BOM / 个人路径 / 密钥 /
 
 ## 更新日志
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.4.6**。
+见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **0.4.7**。
 
 ## License
 

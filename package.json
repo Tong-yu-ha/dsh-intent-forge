@@ -1,6 +1,6 @@
 {
   "name": "dsh-intent-forge",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "One vague sentence in, several working UI prototypes out. A DSH plugin that plays architect AND plays the user, so beginners never have to write a prompt.",
   "license": "MIT",
   "type": "module",

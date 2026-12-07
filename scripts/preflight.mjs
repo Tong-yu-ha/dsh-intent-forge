@@ -30,6 +30,7 @@ const REQUIRED = [
   'lib/store.js',
   'lib/domains.js',
   'lib/parse.js',
+  'lib/features.js',
   'scripts/audit.mjs',
   'scripts/smoke-ui.mjs',
 ]

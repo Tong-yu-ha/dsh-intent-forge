@@ -112,6 +112,14 @@ test('每个领域包声明的功能块都会渲染成带标记的页面', () =>
   }
 })
 
+test('habit 包有可点击的今日清单', () => {
+  const brief = makeBrief(analyze('我想每天打卡喝水、读书、早睡'))
+  const entries = sampleEntries(brief)
+  const { html } = renderVariant({ brief, style: STYLES[0], entries })
+  assert.ok(html.includes('data-feature-block="daily-check"'))
+  assert.ok(html.includes('data-check-item="喝水 8 杯"'))
+})
+
 test('tool 包有输入、处理、复制结果的通用控件', () => {
   const brief = makeBrief(analyze('我想做个批量文本去重工具'))
   const entries = sampleEntries(brief)
